@@ -1,3 +1,5 @@
 export(yens_q3)
 export(chen_thissen_ld)
 export(castaneda_q3_model)
+export(fishers_exact)
+export(mantel_haenszel)
