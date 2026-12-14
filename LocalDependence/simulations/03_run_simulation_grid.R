@@ -43,11 +43,15 @@ run_simulation <- function(replications = 100) {
             sim_data <- generate_multidimensional_lid(N, J, lid_items, strength)
 
             # 2. Apply Methods
-            # Note: In a real study, you would estimate theta, a, b from the data using IRT software.
-            # Here, to avoid dependencies and massive computation time, we use the true parameters.
-            # This isolates the performance of the statistics themselves from estimation error.
+            # Parameters are estimated from each data set, as in practice. LD-X2 and
+            # LD-G2 have 1 degree of freedom only in that case; with the true
+            # parameters they reject far too often.
             res <- tryCatch({
-              apply_methods(sim_data$data, sim_data$theta, sim_data$a, sim_data$b, lid_items)
+              dat <- sim_data$data
+              colnames(dat) <- paste0("Item", seq_len(J))
+              fit <- mirt::mirt(dat, 1, "2PL", verbose = FALSE)
+              par <- mirt::coef(fit, IRTpars = TRUE, simplify = TRUE)$items
+              apply_methods(dat, mirt::fscores(fit)[, 1], par[, "a"], par[, "b"], lid_items)
             }, error = function(e) {
               # Return NAs if something fails (e.g., Fisher exact marginals zero)
               data.frame(Q3_val=NA, X2_p=NA, G2_p=NA, Fisher_p=NA, MH_p=NA, Castaneda_QM_p=NA, Castaneda_Tau2=NA)

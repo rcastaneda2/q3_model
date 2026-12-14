@@ -3,11 +3,8 @@
 #' Evaluates Yen's Q3, Chen & Thissen's X2/G2, Fisher's Exact, MH,
 #' and Castaneda's approach on a single dataset.
 
-source("../R/yens_q3.R")
-source("../R/chen_thissen_ld.R")
-source("../R/castaneda_q3.R")
-source("../R/fishers_exact.R")
-source("../R/mantel_haenszel.R")
+# Run these scripts from the simulations folder with the package installed.
+library(LocalDependence)
 
 #' Run all LD approaches
 #'
@@ -31,41 +28,18 @@ apply_methods <- function(dat, theta, a, b, lid_items) {
   q3_val <- q3_mat[target_i, target_j]
 
   # 2. Chen & Thissen
-  ct_res <- chen_thissen_ld(dat, theta, a, b)
-  x2_val <- ct_res$X2[target_i, target_j]
-  g2_val <- ct_res$G2[target_i, target_j]
+  ct_res <- chen_thissen_ld(dat, a, b)
+  x2_p <- ct_res$X2_p[target_i, target_j]
+  g2_p <- ct_res$G2_p[target_i, target_j]
 
-  # Compute p-values for X2 and G2 (df = 1)
-  x2_p <- 1 - pchisq(x2_val, df = 1)
-  g2_p <- 1 - pchisq(g2_val, df = 1)
+  # 3. Exact test within total scores
+  fisher_p <- fishers_exact(dat)[target_i, target_j]
 
-  # 3. Fisher's Exact
-  fisher_mat <- fishers_exact(dat)
-  fisher_p <- fisher_mat[target_i, target_j]
-
-  # 4. Mantel-Haenszel
-  mh_mat <- mantel_haenszel(dat)
-  mh_val <- mh_mat[target_i, target_j]
-  mh_p <- 1 - pchisq(mh_val, df = 1)
+  # 4. Mantel-Haenszel within total scores
+  mh_p <- mantel_haenszel(dat)$p[target_i, target_j]
 
   # 5. Castaneda's Model-Building Approach
-  # We need a moderator matrix. 1 if both items are in lid_items, 0 otherwise.
-  k <- (J * (J - 1)) / 2
-  mod_dummy <- rep(0, k)
-
-  # To map (i,j) pairs to the linear index used in upper.tri
-  # upper.tri goes column by column
-  idx <- 1
-  for (col in 2:J) {
-    for (row in 1:(col - 1)) {
-      if (row %in% lid_items && col %in% lid_items) {
-        mod_dummy[idx] <- 1
-      }
-      idx <- idx + 1
-    }
-  }
-
-  castaneda_res <- castaneda_q3_model(q3_mat, N, mod_dummy)
+  castaneda_res <- castaneda_q3_model(q3_mat, N, list(LD = lid_items))
   cast_qm_p <- castaneda_res$QM_p
   cast_tau2 <- castaneda_res$tau2
 

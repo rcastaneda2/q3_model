@@ -14,8 +14,10 @@
 #' The p-values use a chi-square distribution with
 #' \eqn{(K_i - 1)(K_j - 1)}{(Ki - 1)(Kj - 1)} degrees of freedom, where
 #' \eqn{K}{K} is the number of categories (1 degree of freedom for a pair of
-#' dichotomous items). This reference distribution is conservative when item
-#' parameters are estimated from the same data. No adjustment is made for the
+#' dichotomous items). They are meaningful only if the item parameters were
+#' estimated from the same responses, in which case they are conservative. With
+#' parameters from another source, such as an item bank or the true values in a
+#' simulation, the test rejects far too often. No adjustment is made for the
 #' number of pairs tested; see \code{\link[stats]{p.adjust}}.
 #'
 #' See \code{\link{yens_q3}} for the item parameterization, including polytomous

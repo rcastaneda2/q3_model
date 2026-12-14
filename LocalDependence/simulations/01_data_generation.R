@@ -3,9 +3,6 @@
 #' This script generates dichotomous IRT data (2PL) with varying types
 #' and strengths of Local Item Dependence (LID).
 
-# Source package utility for probability calculation if running standalone
-source("../R/utils.R")
-
 #' Generate Multidimensional IRT Data (Underlying LID)
 #'
 #' @param N Sample size
