@@ -1,0 +1,9 @@
+bibentry(
+  bibtype = "PhdThesis",
+  title = "A Model-Building Approach to Assessing Q3 Values for Local Item Dependence",
+  author = person("Ruben", "Castaneda"),
+  year = "2017",
+  school = "University of California, Merced",
+  url = "https://escholarship.org/uc/item/8ng907hx",
+  header = "To cite the model-building approach implemented in LocalDependence, use:"
+)

@@ -1,11 +1,30 @@
 Package: LocalDependence
 Type: Package
-Title: Assessing Violations of Local Item Independence
-Version: 0.1.0
-Author: Ruben Castaneda
-Maintainer: Ruben Castaneda <rcastaneda@example.com>
-Description: Implements popular models for assessing violations of local item independence (LID) in Item Response Theory (IRT), including Yen's Q3, Chen and Thissen's LD statistics, and Ruben Castaneda's Model-Building Approach to Assessing Q3 Values.
+Title: Assess Local Item Dependence in Item Response Theory Models
+Version: 0.2.0
+Authors@R: 
+    person("Ruben", "Castaneda", , "z5rcastaneda@gmail.com", role = c("aut", "cre", "cph"))
+Description: Tools for detecting violations of local item independence in
+    unidimensional item response theory models. Implements the model-building
+    approach to Q3 values of Castaneda (2017)
+    <https://escholarship.org/uc/item/8ng907hx>, which treats
+    Fisher-transformed Q3 values as effect sizes in a random-effects
+    meta-regression so that hypotheses about groups of items can be tested
+    with a single model. Also provides the Q3 statistic of Yen (1984)
+    <doi:10.1177/014662168400800201>, the LD-X2 and LD-G2 statistics of Chen
+    and Thissen (1997) <doi:10.3102/10769986022003265>, and stratified
+    Mantel-Haenszel and exact tests for item pairs.
 License: MIT + file LICENSE
+URL: https://github.com/rcastaneda2/q3_model
+BugReports: https://github.com/rcastaneda2/q3_model/issues
 Encoding: UTF-8
-LazyData: true
-RoxygenNote: 7.2.3
+Imports:
+    stats
+Suggests:
+    knitr,
+    metafor,
+    mirt,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3

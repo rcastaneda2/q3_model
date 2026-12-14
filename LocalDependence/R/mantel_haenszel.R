@@ -1,79 +1,71 @@
-#' Mantel-Haenszel (MH) Statistic for Local Dependence
+#' Mantel-Haenszel Test for Local Dependence
 #'
-#' Computes the Mantel-Haenszel statistic for item pairs, stratifying examinees
-#' by their sum scores (or a provided ability proxy) to assess local dependence.
+#' Tests each pair of dichotomous items for association within groups of persons
+#' of similar ability, by default persons with the same total score. No IRT model
+#' is needed.
 #'
-#' @param data A matrix or data frame of dichotomous item responses (persons x items).
-#' @param strata An optional vector indicating the stratum for each examinee.
-#'        If NULL, sum scores are calculated and used as the strata.
-#' @return A matrix of Mantel-Haenszel chi-square statistics for each item pair.
+#' @details
+#' A common ability makes all items on a test correlate, so association must be
+#' examined among persons of similar ability. Observed scores only approximate
+#' ability, however, and this affects the interpretation of the test. With a
+#' fixed total score, answering one item correctly leaves fewer points for the
+#' others, so locally independent items tend to be \emph{negatively} associated
+#' within strata. This effect is easier to detect in large samples and is weaker
+#' in long tests.
+#'
+#' The default \code{alternative = "greater"} therefore looks only for positive
+#' association, for which the test is conservative.
+#' With total scores, \code{"two.sided"} and \code{"less"} flag many locally
+#' independent pairs and should not be used to judge local dependence.
+#'
+#' No continuity correction is applied, and p-values are not adjusted for the
+#' number of pairs tested; see \code{\link[stats]{p.adjust}}.
+#'
+#' @param data A matrix or data frame of dichotomous (0/1) item responses, with
+#'   persons in rows and items in columns.
+#' @param strata An optional vector giving the stratum of each person. By default
+#'   the total score; persons with any missing response then have no total score
+#'   and are excluded.
+#' @param alternative The direction of association to test: \code{"greater"} for
+#'   positive local dependence (the default), \code{"less"} or
+#'   \code{"two.sided"}.
+#' @return A list of symmetric item-by-item matrices: \code{X2}, the
+#'   Mantel-Haenszel chi-square statistics (1 degree of freedom); \code{z}, their
+#'   signed square roots, positive for positive association; and \code{p}, the
+#'   p-values for the chosen alternative. Pairs with no informative strata are
+#'   \code{NA}.
+#' @references
+#' Mantel, N., & Haenszel, W. (1959). Statistical aspects of the analysis of data
+#' from retrospective studies of disease. \emph{Journal of the National Cancer
+#' Institute, 22}(4), 719-748.
+#' @seealso \code{\link{fishers_exact}} for small samples.
+#' @examples
+#' set.seed(1)
+#' theta <- rnorm(500)
+#' p <- plogis(1.5 * outer(theta, seq(-1.5, 1.5, length.out = 8), "-"))
+#' x <- 1 * (matrix(runif(length(p)), nrow(p)) < p)
+#' x[, 2] <- ifelse(runif(500) < 0.5, x[, 1], x[, 2]) # item 2 often copies item 1
+#' round(mantel_haenszel(x)$p, 3)
 #' @export
-mantel_haenszel <- function(data, strata = NULL) {
-  data <- as.matrix(data)
-  N <- nrow(data)
-  J <- ncol(data)
+mantel_haenszel <- function(data, strata = NULL,
+                            alternative = c("greater", "two.sided", "less")) {
+  alternative <- match.arg(alternative)
+  data <- check_responses(data, binary = TRUE)
+  strata <- check_strata(data, strata)
 
-  if (is.null(strata)) {
-    strata <- rowSums(data, na.rm = TRUE)
-  }
-
-  unique_strata <- unique(strata)
-  unique_strata <- unique_strata[!is.na(unique_strata)]
-
-  mh_mat <- matrix(NA, J, J)
-
-  for (i in 1:(J - 1)) {
-    for (j in (i + 1):J) {
-
-      # Prepare Mantel-Haenszel components
-      num_sum <- 0
-      den_sum <- 0
-      var_sum <- 0
-
-      for (s in unique_strata) {
-        idx <- which(strata == s)
-        n_s <- length(idx)
-
-        if (n_s < 2) next
-
-        dat_s <- data[idx, c(i, j), drop = FALSE]
-
-        a <- sum(dat_s[, 1] == 1 & dat_s[, 2] == 1, na.rm = TRUE)
-        b <- sum(dat_s[, 1] == 1 & dat_s[, 2] == 0, na.rm = TRUE)
-        c <- sum(dat_s[, 1] == 0 & dat_s[, 2] == 1, na.rm = TRUE)
-        d <- sum(dat_s[, 1] == 0 & dat_s[, 2] == 0, na.rm = TRUE)
-
-        n_1t <- a + b
-        n_2t <- c + d
-        n_t1 <- a + c
-        n_t2 <- b + d
-
-        if ((a + b + c + d) == 0) next
-
-        T_s <- a + b + c + d
-
-        # MH Variance component (simplification)
-        if (T_s > 1) {
-            expected_a <- (n_1t * n_t1) / T_s
-            var_a <- (n_1t * n_2t * n_t1 * n_t2) / (T_s^2 * (T_s - 1))
-
-            num_sum <- num_sum + (a - expected_a)
-            var_sum <- var_sum + var_a
-        }
-      }
-
-      # MH chi-square (without continuity correction for simplicity)
-      if (var_sum > 0) {
-        mh_stat <- (abs(num_sum))^2 / var_sum
-      } else {
-        mh_stat <- NA
-      }
-
-      mh_mat[i, j] <- mh_stat
-      mh_mat[j, i] <- mh_stat
-    }
-  }
-
-  diag(mh_mat) <- NA
-  return(mh_mat)
+  z <- pairwise(colnames(data), function(i, j) {
+    tab <- pair_table(data[, i], data[, j], strata)
+    if (dim(tab)[3L] == 0L) return(NA_real_)
+    n <- colSums(tab, dims = 2L)
+    r <- tab[2L, 1L, ] + tab[2L, 2L, ]
+    s <- tab[1L, 2L, ] + tab[2L, 2L, ]
+    sum(tab[2L, 2L, ] - r * s / n) /
+      sqrt(sum(r * (n - r) * s * (n - s) / (n^2 * (n - 1))))
+  })
+  p <- switch(alternative,
+    greater = pnorm(z, lower.tail = FALSE),
+    less = pnorm(z),
+    two.sided = 2 * pnorm(abs(z), lower.tail = FALSE)
+  )
+  list(X2 = z^2, z = z, p = p)
 }
