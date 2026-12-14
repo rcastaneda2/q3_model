@@ -24,6 +24,11 @@
   and has `print()`, `coef()` and `vcov()` methods.
 * `yens_q3()` and `chen_thissen_ld()` support polytomous items under the graded
   response model, including tests with mixed formats.
+* `run_ld_app()` opens a Shiny app for analyzing a test and for running
+  simulations.
+* `simulate_ld_data()` and `run_ld_simulation()` simulate locally dependent tests
+  and the error rates and power of each method.
+* `ld_example` is a simulated 15-item test with three locally dependent items.
 * Results carry item names, and invalid input gives informative errors.
 
 ## Bug fixes

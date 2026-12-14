@@ -13,18 +13,27 @@ Description: Tools for detecting violations of local item independence in
     with a single model. Also provides the Q3 statistic of Yen (1984)
     <doi:10.1177/014662168400800201>, the LD-X2 and LD-G2 statistics of Chen
     and Thissen (1997) <doi:10.3102/10769986022003265>, and stratified
-    Mantel-Haenszel and exact tests for item pairs.
+    Mantel-Haenszel and exact tests for item pairs, functions for simulating
+    error rates and power, and an interactive 'shiny' app.
 License: MIT + file LICENSE
 URL: https://github.com/rcastaneda2/q3_model
 BugReports: https://github.com/rcastaneda2/q3_model/issues
 Encoding: UTF-8
+LazyData: true
+Depends:
+    R (>= 3.5)
 Imports:
-    stats
+    graphics,
+    grDevices,
+    stats,
+    utils
 Suggests:
+    bslib,
     knitr,
     metafor,
     mirt,
     rmarkdown,
+    shiny,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

@@ -16,7 +16,7 @@ that hypothesis with one meta-regression on the Q3 values.
 remotes::install_github("rcastaneda2/q3_model", subdir = "LocalDependence")
 ```
 
-The package itself needs only base R. The examples below use
+The statistical functions need only base R. The examples below use
 [mirt](https://cran.r-project.org/package=mirt) to estimate the IRT model.
 
 ## Example
@@ -48,6 +48,17 @@ suspect items than for the other pairs. QM tests whether the difference is zero.
 Not using mirt? `yens_q3()` computes Q3 from item and person estimates produced by
 any software.
 
+## Interactive app
+
+```r
+install.packages(c("shiny", "bslib", "mirt"))
+LocalDependence::run_ld_app()
+```
+
+The app analyzes the built-in example test (`ld_example`) or your own CSV file, and
+runs simulations that show each method's false positives and power. It runs on your
+computer, and uploaded files stay there.
+
 ## Functions
 
 | Function | Purpose | Items |
@@ -58,6 +69,9 @@ any software.
 | `chen_thissen_ld()` | LD-X2 and LD-G2 | dichotomous, graded, mixed |
 | `mantel_haenszel()` | Mantel-Haenszel test within total scores | dichotomous |
 | `fishers_exact()` | Exact version for small samples | dichotomous |
+| `simulate_ld_data()` | Simulate a test with local dependence | dichotomous |
+| `run_ld_simulation()` | Simulate error rates and power | dichotomous |
+| `run_ld_app()` | Open the interactive app | any, coded from 0 |
 
 `vignette("LocalDependence")` gives a full walk-through, including how to choose
 moderators and the method's limitations. To build it during installation, add
